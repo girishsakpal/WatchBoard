@@ -80,6 +80,21 @@
     {% block content %}{% endblock %}
   </main>
 
+  {% block footer %}
+    <footer class="site-footer">
+      <p>Developed by <strong>Girish D. Sakpal</strong></p>
+    </footer>
+  {% endblock %}
+
+  <div class="scroll-nav" aria-label="Page scroll shortcuts">
+    <button type="button" class="scroll-nav__btn" id="scroll-top" aria-label="Scroll to top" title="Back to top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
+    <button type="button" class="scroll-nav__btn" id="scroll-bottom" aria-label="Scroll to bottom" title="Jump to bottom">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </div>
+
   <script>
     (function () {
       var btn = document.getElementById("theme-toggle");
@@ -95,6 +110,48 @@
           localStorage.setItem("watchboard-theme", "dark");
         }
       });
+    })();
+  </script>
+  <script>
+    // Floating "back to top" / "jump to bottom" buttons. Nothing shows at the
+    // very top of a page; once you've scrolled in, the top button appears,
+    // and the bottom button appears until you're near the end. Skipped on
+    // short pages where there's nothing worth scrolling past.
+    (function () {
+      var topBtn = document.getElementById("scroll-top");
+      var bottomBtn = document.getElementById("scroll-bottom");
+      if (!topBtn || !bottomBtn) return;
+
+      var EDGE = 160;
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var ticking = false;
+
+      function update() {
+        ticking = false;
+        var doc = document.documentElement;
+        var y = window.pageYOffset || doc.scrollTop;
+        var maxScroll = doc.scrollHeight - window.innerHeight;
+        var scrollable = maxScroll > 400;
+        topBtn.classList.toggle("is-visible", scrollable && y > EDGE);
+        bottomBtn.classList.toggle("is-visible", scrollable && y > EDGE && y < maxScroll - EDGE);
+      }
+
+      function requestUpdate() {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(update);
+        }
+      }
+
+      function goTo(top) {
+        window.scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" });
+      }
+
+      topBtn.addEventListener("click", function () { goTo(0); });
+      bottomBtn.addEventListener("click", function () { goTo(document.documentElement.scrollHeight); });
+      window.addEventListener("scroll", requestUpdate, { passive: true });
+      window.addEventListener("resize", requestUpdate);
+      update();
     })();
   </script>
   {% block scripts %}{% endblock %}

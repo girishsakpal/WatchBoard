@@ -12,7 +12,7 @@ bp = Blueprint("board", __name__, url_prefix="/board")
 
 ALLOWED_MEDIA_TYPES = {"movie", "tv", "anime"}
 ALLOWED_STATUSES = {"wishlist", "watched"}
-KNOWN_PLATFORMS = ["Prime", "Netflix", "Hotstar", "YouTube", "Downloaded", "Zee5"]
+KNOWN_PLATFORMS = ["Prime", "Netflix", "Hotstar", "YouTube", "Downloaded", "Zee5", "Sony LIV"]
 ALLOWED_SORTS = {
     "title_asc": "title COLLATE NOCASE ASC",
     "title_desc": "title COLLATE NOCASE DESC",

@@ -24,7 +24,7 @@ Username-and-password auth, no email required. A signed JWT is set as an httpOnl
 The main board. Every title lives on your **Wishlist** or in your **Watched** list, shown as a grid of poster cards. From here you can:
 - See a KPI strip: total titles, wishlist count, watched count, completion %
 - See a **stacked bar** showing your library's film / series / anime split at a glance
-- Search titles instantly, filter by status, media type, or **which platform it's on** (Prime, Netflix, Hotstar, YouTube, Downloaded, Zee5)
+- Search titles instantly, filter by status, media type, or **which platform it's on** (Prime, Netflix, Hotstar, YouTube, Downloaded, Zee5, Sony LIV)
 - Sort by name, date added, release year, or your rating
 - Mark something watched with one click, and you'll be prompted for an optional 1–10 rating right there
 

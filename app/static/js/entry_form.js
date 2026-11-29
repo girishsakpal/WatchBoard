@@ -140,17 +140,24 @@ function initTagPillField(inputId, containerId, pillClass, dataAttr) {
   const pillContainer = document.getElementById(containerId);
   if (!input || !pillContainer) return;
 
+  // Collapse any run of whitespace (spaces, tabs, newlines, non-breaking
+  // spaces) to a single space, so a multi-word label like "Slice of Life"
+  // or "Sony LIV" always compares and saves the same way.
+  function clean(str) {
+    return str.replace(/\s+/g, ' ').trim();
+  }
+
   function currentValues() {
     return input.value
       .split(',')
-      .map((v) => v.trim())
+      .map((v) => clean(v))
       .filter(Boolean);
   }
 
   function syncPillStates() {
     const active = new Set(currentValues().map((v) => v.toLowerCase()));
     pillContainer.querySelectorAll('.' + pillClass).forEach((pill) => {
-      const isActive = active.has(pill.dataset[dataAttr].toLowerCase());
+      const isActive = active.has(clean(pill.dataset[dataAttr]).toLowerCase());
       pill.classList.toggle(pillClass + '--active', isActive);
     });
   }
@@ -158,7 +165,7 @@ function initTagPillField(inputId, containerId, pillClass, dataAttr) {
   pillContainer.addEventListener('click', (e) => {
     const pill = e.target.closest('.' + pillClass);
     if (!pill) return;
-    const value = pill.dataset[dataAttr];
+    const value = clean(pill.dataset[dataAttr]);
     const values = currentValues();
     const idx = values.findIndex((v) => v.toLowerCase() === value.toLowerCase());
     if (idx >= 0) {

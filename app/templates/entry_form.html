@@ -69,10 +69,34 @@
         <span class="field-hint">Tap any tag below to add it, or just type your own, comma-separated.</span>
       </label>
       <div class="genre-suggestions" id="genre-suggestions">
-        {% for genre in
-        ['Action','Adventure','Animation','Comedy','Crime','Documentary','Drama','Family','Fantasy','Historical','Horror','Isekai','Mecha','Musical','Mystery','Romance','Sci-Fi','Slice
-        of Life','Sports','Thriller','War','Western','Shonen','Seinen'] %}
-        <button type="button" class="genre-pill" data-genre="{{ genre }}">{{ genre }}</button>
+        {% set genre_list = [
+          'Action',
+          'Adventure',
+          'Animation',
+          'Comedy',
+          'Crime',
+          'Documentary',
+          'Drama',
+          'Family',
+          'Fantasy',
+          'Historical',
+          'Horror',
+          'Isekai',
+          'Mecha',
+          'Musical',
+          'Mystery',
+          'Romance',
+          'Sci-Fi',
+          'Slice of Life',
+          'Sports',
+          'Thriller',
+          'War',
+          'Western',
+          'Shonen',
+          'Seinen'
+        ] %}
+        {% for genre in genre_list %}
+        <button type="button" class="genre-pill" data-genre="{{ genre|trim }}">{{ genre|trim }}</button>
         {% endfor %}
       </div>
     </div>
@@ -84,8 +108,17 @@
         <span class="field-hint">Tap any platform you have it on, or type your own, comma-separated.</span>
       </label>
       <div class="platform-suggestions" id="platform-suggestions">
-        {% for platform in ['Prime','Netflix','Hotstar','YouTube','Downloaded','Zee5'] %}
-        <button type="button" class="platform-pill" data-platform="{{ platform }}">{{ platform }}</button>
+        {% set platform_list = [
+          'Prime',
+          'Netflix',
+          'Hotstar',
+          'YouTube',
+          'Downloaded',
+          'Zee5',
+          'Sony LIV'
+        ] %}
+        {% for platform in platform_list %}
+        <button type="button" class="platform-pill" data-platform="{{ platform|trim }}">{{ platform|trim }}</button>
         {% endfor %}
       </div>
     </div>
