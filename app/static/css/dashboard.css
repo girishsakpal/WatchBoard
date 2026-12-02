@@ -510,3 +510,76 @@
     padding: 5px 8px;
   }
 }
+
+/* ---------- Alphabet jump rail ---------- */
+.alpha-rail {
+  display: none; /* shown by alpha_rail.js once there are enough titles */
+  position: fixed;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: min(76vh, 580px);
+  padding: 6px 0;
+  flex-direction: column;
+  align-items: center;
+  background: var(--paper-flat);
+  border: 1px solid var(--stone-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  z-index: 35;
+  touch-action: none; /* sliding along the strip shouldn't scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.alpha-rail.is-ready { display: flex; }
+.alpha-rail__letter {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+}
+.alpha-rail__letter:not(:disabled):hover { color: var(--marquee); }
+.alpha-rail__letter:disabled { color: var(--stone); opacity: 0.35; cursor: default; }
+.alpha-rail__letter.is-current { background: var(--marquee); color: var(--paper); }
+.alpha-rail__letter.is-current:hover { color: var(--paper); }
+
+/* Briefly outline the card a letter jumped to. */
+.stub--flash {
+  outline: 3px solid var(--marquee);
+  outline-offset: 3px;
+  animation: stub-flash 1.5s ease-out forwards;
+}
+@keyframes stub-flash {
+  0%, 55% { outline-color: var(--marquee); }
+  100% { outline-color: transparent; }
+}
+
+/* Make room for the rail: nudge the floating scroll buttons left of it, and
+   keep the page content from sliding underneath it on narrower screens. */
+.has-alpha-rail .scroll-nav { right: 48px; }
+@media (max-width: 1280px) {
+  .has-alpha-rail .dashboard { padding-right: 52px; }
+}
+@media (max-width: 720px) {
+  .alpha-rail { right: 4px; width: 24px; }
+  .has-alpha-rail .scroll-nav { right: 38px; }
+  .has-alpha-rail .dashboard { padding-right: 38px; }
+}
+/* Too short to fit 27 letters comfortably (e.g. a phone held sideways). */
+@media (max-height: 460px) {
+  .alpha-rail.is-ready { display: none; }
+}
+

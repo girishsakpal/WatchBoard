@@ -114,6 +114,7 @@
     <div class="dashboard__grid">
       {% for entry in entries %}{{ entry_card(entry) }}{% endfor %}
     </div>
+    <nav class="alpha-rail" id="alpha-rail" aria-label="Jump to a letter"></nav>
   {% endif %}
 </div>
 {% endblock %}
@@ -144,4 +145,5 @@
     return true;
   }
 </script>
+<script src="{{ url_for('static', filename='js/alpha_rail.js') }}"></script>
 {% endblock %}

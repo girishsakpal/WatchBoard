@@ -141,6 +141,7 @@
   background: var(--paper-dim);
   margin-top: -4px;
 }
+.poster-preview[hidden] { display: none; }
 .poster-preview img {
   width: 54px;
   height: 80px;
