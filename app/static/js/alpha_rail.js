@@ -8,7 +8,14 @@
 // Everything is derived from the cards already on the page, so it follows
 // whatever search / filter / sort is active. It only shows up once there are
 // enough titles on screen for an index to be worth having.
+//
+// initAlphaRail() can be called again after the results are swapped by live
+// search; it removes the previous scroll/resize listeners first.
 (function () {
+  function init() {
+  if (window.__alphaRailTeardown) { window.__alphaRailTeardown(); window.__alphaRailTeardown = null; }
+  document.body.classList.remove('has-alpha-rail');
+
   var rail = document.getElementById('alpha-rail');
   var grid = document.querySelector('.dashboard__grid');
   if (!rail || !grid) return;
@@ -196,5 +203,13 @@
 
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('resize', requestUpdate);
+  window.__alphaRailTeardown = function () {
+    window.removeEventListener('scroll', requestUpdate);
+    window.removeEventListener('resize', requestUpdate);
+  };
   updateCurrent();
+  }
+
+  window.initAlphaRail = init;
+  init();
 })();

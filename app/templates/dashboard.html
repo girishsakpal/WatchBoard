@@ -93,6 +93,7 @@
     </select>
   </form>
 
+  <div id="results" aria-live="polite">
   {% if q or status or media_type or platform %}
     <p class="dashboard__results-count">
       {{ entries|length }} result{{ '' if entries|length == 1 else 's' }}
@@ -103,7 +104,9 @@
   {% if entries|length == 0 %}
     <div class="dashboard__empty">
       <p>
-        {% if q or status or media_type %}
+        {% if q %}
+          No titles match "{{ q }}".
+        {% elif status or media_type or platform %}
           Nothing matches those filters yet.
         {% else %}
           Your board is empty. Add the first title you've been meaning to watch.
@@ -116,17 +119,85 @@
     </div>
     <nav class="alpha-rail" id="alpha-rail" aria-label="Jump to a letter"></nav>
   {% endif %}
+  </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
+  // Live search: results update as you type (and as you delete). Clearing the
+  // box brings the full board back. Other filters/sort stay applied.
   (function () {
     const input = document.querySelector('.dashboard__search');
     const form = document.getElementById('filter-form');
     if (!input || !form) return;
-    input.addEventListener('search', () => {
-      if (!input.value) form.submit();
+
+    let timer = null;
+    let controller = null;
+    let requestId = 0;
+    const DEBOUNCE_MS = 200;
+
+    function buildUrl() {
+      const params = new URLSearchParams();
+      new FormData(form).forEach((value, key) => {
+        value = String(value).trim();
+        if (value) params.set(key, value);
+      });
+      const qs = params.toString();
+      return form.getAttribute('action') + (qs ? '?' + qs : '');
+    }
+
+    // Status tabs are plain links; keep their ?q= in sync with the box.
+    function syncTabs() {
+      const q = input.value.trim();
+      document.querySelectorAll('.dashboard__tab').forEach((a) => {
+        const u = new URL(a.getAttribute('href'), window.location.origin);
+        if (q) u.searchParams.set('q', q); else u.searchParams.delete('q');
+        a.setAttribute('href', u.pathname + u.search);
+      });
+    }
+
+    async function runSearch() {
+      const url = buildUrl();
+      const id = ++requestId;
+      if (controller) controller.abort();
+      controller = new AbortController();
+      try {
+        const res = await fetch(url, {
+          signal: controller.signal,
+          headers: { 'X-Requested-With': 'fetch' },
+          credentials: 'same-origin',
+        });
+        if (!res.ok || res.redirected && res.url.indexOf('/board') === -1) {
+          window.location.href = url; // e.g. session expired, let the server handle it
+          return;
+        }
+        const html = await res.text();
+        if (id !== requestId) return; // a newer keystroke superseded this one
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const fresh = doc.getElementById('results');
+        const current = document.getElementById('results');
+        if (!fresh || !current) { window.location.href = url; return; }
+        current.innerHTML = fresh.innerHTML;
+        history.replaceState(null, '', url);
+        syncTabs();
+        if (window.initAlphaRail) window.initAlphaRail();
+        if (!input.value.trim()) window.scrollTo({ top: 0 });
+      } catch (err) {
+        if (err.name !== 'AbortError') console.error('Live search failed:', err);
+      }
+    }
+
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(runSearch, DEBOUNCE_MS);
+    });
+
+    // Enter just runs the search right away instead of reloading the page.
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearTimeout(timer);
+      runSearch();
     });
   })();
 
